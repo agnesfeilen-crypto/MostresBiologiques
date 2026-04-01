@@ -1,0 +1,169 @@
+```html
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <title>Seguiment de Mostres</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #ffe4ec;
+      margin: 0;
+      padding: 20px;
+    }
+
+    h1 {
+      text-align: center;
+      color: #c94f7c;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: #fff0f5;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      margin: 8px 0;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background-color: #f7a1c4;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #e085a8;
+    }
+
+    .sample {
+      background: white;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 10px;
+      border-left: 5px solid #f7a1c4;
+    }
+  </style>
+</head>
+
+<body>
+
+<h1>🌸 Seguiment de Mostres Biològiques</h1>
+
+<div class="container">
+  <h2>Registrar nova mostra</h2>
+
+  <form id="sampleForm">
+    <label>ID de la mostra</label>
+    <input type="text" id="id" readonly>
+
+    <label>Tipus de mostra</label>
+    <select id="type" required>
+      <option value="">Selecciona...</option>
+      <option>Sang</option>
+      <option>Orina</option>
+      <option>Teixit</option>
+      <option>Altres</option>
+    </select>
+
+    <label>Data d’extracció</label>
+    <input type="date" id="date" required>
+
+    <label>Hora d’extracció</label>
+    <input type="time" id="time" required>
+
+    <label>Número d’història del pacient</label>
+    <input type="text" id="patient" required>
+
+    <label>Protocol o pràctica associada</label>
+    <input type="text" id="protocol">
+
+    <label>Observacions</label>
+    <textarea id="notes"></textarea>
+
+    <label>Estat de la mostra</label>
+    <select id="status">
+      <option>Activa</option>
+      <option>Analitzada</option>
+      <option>Descartada</option>
+    </select>
+
+    <button type="submit">Guardar mostra</button>
+  </form>
+
+  <h2>📋 Llistat de mostres</h2>
+  <div id="list"></div>
+</div>
+
+<script>
+  const form = document.getElementById("sampleForm");
+  const list = document.getElementById("list");
+
+  // Generar ID automàtic
+  function generateID() {
+    return "MS-" + Date.now();
+  }
+
+  document.getElementById("id").value = generateID();
+
+  form.addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const sample = {
+      id: document.getElementById("id").value,
+      type: document.getElementById("type").value,
+      date: document.getElementById("date").value,
+      time: document.getElementById("time").value,
+      patient: document.getElementById("patient").value,
+      protocol: document.getElementById("protocol").value,
+      notes: document.getElementById("notes").value,
+      status: document.getElementById("status").value
+    };
+
+    saveSample(sample);
+    displaySamples();
+
+    form.reset();
+    document.getElementById("id").value = generateID();
+  });
+
+  function saveSample(sample) {
+    let samples = JSON.parse(localStorage.getItem("samples")) || [];
+    samples.push(sample);
+    localStorage.setItem("samples", JSON.stringify(samples));
+  }
+
+  function displaySamples() {
+    let samples = JSON.parse(localStorage.getItem("samples")) || [];
+    list.innerHTML = "";
+
+    samples.forEach(s => {
+      list.innerHTML += `
+        <div class="sample">
+          <strong>ID:</strong> ${s.id}<br>
+          <strong>Tipus:</strong> ${s.type}<br>
+          <strong>Data:</strong> ${s.date} ${s.time}<br>
+          <strong>Pacient:</strong> ${s.patient}<br>
+          <strong>Protocol:</strong> ${s.protocol}<br>
+          <strong>Observacions:</strong> ${s.notes}<br>
+          <strong>Estat:</strong> ${s.status}
+        </div>
+      `;
+    });
+  }
+
+  displaySamples();
+</script>
+
+</body>
+</html>
+```
